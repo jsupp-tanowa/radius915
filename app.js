@@ -244,6 +244,13 @@ let pendingDeepLinkShopId = (new URLSearchParams(location.search).get("shop") ||
   });
 })();
 
+/* ── 使い方画面のお問い合わせリンク（X公式）のクリック計測 ── */
+(function setupContactLinkTracking() {
+  const link = document.getElementById("helpContactLink");
+  if (!link) return;
+  link.addEventListener("click", () => trackEvent("outbound_click", { link: "x_account" }));
+})();
+
 let map;
 let userLocation  = null;
 let currentMarker = null;
