@@ -1280,3 +1280,12 @@ body.is-searching .intro-banner {
   outline: 2px solid #1a73e8;
   outline-offset: 4px;
 }
+
+/* ── 使い方画面：お問い合わせのリンク ── */
+.help-link {
+  display: inline-block;
+  padding: 4px 2px;
+  color: #1a73e8;
+  font-weight: 700;
+  text-decoration: underline;
+}
