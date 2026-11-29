@@ -1289,3 +1289,90 @@ body.is-searching .intro-banner {
   font-weight: 700;
   text-decoration: underline;
 }
+
+/* ── 店舗カード：この周辺のお店（横スクロール） ──
+   歓迎店は、チップと同じ薄い青の塗り・青い枠で区別する */
+.nearby-section {
+  margin-top: 12px;
+}
+
+.nearby-title {
+  margin-bottom: 6px;
+  font-family: "M PLUS 1p", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1b5e20;
+}
+
+.nearby-list {
+  display: flex;
+  gap: 8px;
+  padding: 2px 2px 6px;
+  margin: 0 -2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nearby-list::-webkit-scrollbar {
+  display: none;
+}
+
+.nearby-item {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 150px;
+  padding: 8px 10px;
+  text-align: left;
+  font-family: "M PLUS 1p", sans-serif;
+  color: #1f2a1f;
+  background: #fff;
+  border: 1px solid #d9e0d9;
+  border-radius: 12px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.nearby-item.is-supporter {
+  background: #e8f0fe;
+  border-color: #1a73e8;
+}
+
+.nearby-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.nearby-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nearby-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.nearby-meta {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #666;
+}
