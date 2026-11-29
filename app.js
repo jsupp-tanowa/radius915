@@ -694,6 +694,88 @@ window.initMap = function () {
     });
   }
 
+  /* ── 店舗カードの「この周辺のお店」 ──
+     直リンクで着地した人が、次のお店へ進むための導線（直リンク経由の人は、平均1〜2件のカードしか見ていないため）。
+     ・最寄りのサポーター歓迎店（20km以内）を先頭に、続けて5km以内の店を近い順に、合計で最大5件
+     ・公開中の店舗が対象。一般店舗のチップがOFFでも、タップすればONに戻して開く
+     ・タップ → そのお店のカードに切り替え（view_place の entry=nearby）
+     ・店名などは利用者への表示用データだが、念のため textContent で組み立てる */
+  const NEARBY_MAX = 5;                   // 表示する最大件数
+  const NEARBY_RADIUS_KM = 5;             // 一般の「周辺」とみなす半径
+  const NEARBY_SUPPORTER_RADIUS_KM = 20;  // 歓迎店は、少し遠くても先頭に出す半径
+
+  function formatDistance(km) {
+    if (km < 1) return `${Math.max(1, Math.round(km * 100)) * 10}m`; // 10m単位
+    return km < 10 ? `${km.toFixed(1)}km` : `${Math.round(km)}km`;
+  }
+
+  function findNearbyShops(shop) {
+    const lat = Number(shop.lat);
+    const lng = Number(shop.lng);
+    const candidates = [];
+    allShops.forEach(s => {
+      if (!s.published || s.placeid === shop.placeid) return;
+      const km = distanceKm(lat, lng, Number(s.lat), Number(s.lng));
+      if (!(km >= 0)) return; // 座標が欠けている店舗（NaN）は対象外
+      candidates.push({ shop: s, km, supporter: !isEffectiveGeneral(s) });
+    });
+    candidates.sort((a, b) => a.km - b.km);
+
+    const topSupporter = candidates.find(c => c.supporter && c.km <= NEARBY_SUPPORTER_RADIUS_KM) || null;
+    const others = candidates.filter(c => c !== topSupporter && c.km <= NEARBY_RADIUS_KM);
+    const list = topSupporter ? [topSupporter, ...others] : others;
+    return list.slice(0, NEARBY_MAX);
+  }
+
+  function renderNearbyShops(shop) {
+    const section = document.getElementById("nearbySection");
+    const listEl  = document.getElementById("nearbyList");
+    const items   = findNearbyShops(shop);
+
+    listEl.textContent = "";
+    listEl.scrollLeft = 0;
+    if (items.length === 0) {
+      section.style.display = "none"; // 周辺にお店がなければ、見出しごと出さない
+      return;
+    }
+
+    items.forEach(({ shop: s, km, supporter }) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nearby-item" + (supporter ? " is-supporter" : "");
+      btn.dataset.placeid = s.placeid;
+      const meta = [s.category, formatDistance(km)].filter(Boolean).join("・");
+      btn.setAttribute("aria-label", `${supporter ? "サポーター歓迎店 " : ""}${s.name}（${meta}）`);
+
+      const name = document.createElement("div");
+      name.className = "nearby-name";
+      const dot = document.createElement("span");
+      dot.className = "nearby-dot " + (supporter ? "dot-blue" : "dot-red"); // 地図ピンの色に合わせる
+      const text = document.createElement("span");
+      text.className = "nearby-name-text";
+      text.textContent = s.name;
+      name.appendChild(dot);
+      name.appendChild(text);
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "nearby-meta";
+      metaEl.textContent = meta;
+
+      btn.appendChild(name);
+      btn.appendChild(metaEl);
+      listEl.appendChild(btn);
+    });
+    section.style.display = "block";
+  }
+
+  function setupNearbyShops() {
+    document.getElementById("nearbyList").addEventListener("click", e => {
+      const btn = e.target.closest(".nearby-item");
+      if (!btn) return;
+      openSavedPlace("shops", btn.dataset.placeid, "nearby"); // 地図の移動・チップの復帰・カード切り替えまで共通処理
+    });
+  }
+
   /* ① 「ここに行く」ボタン有効/無効（旧・経路検索タブと同一機能） */
   const goHereBtn = document.getElementById("goHereBtn");
   function setGoHereBtnEnabled(enabled) {
@@ -885,6 +967,8 @@ window.initMap = function () {
       // リンクのコピーは店舗カードのみ（スタジアムは直リンク対象外）
       document.getElementById("copyLinkBtn").style.display = "none";
       syncUrlToShop(null);
+      document.querySelector("#shopCard .card-scroll-area").scrollTop = 0;
+      document.getElementById("nearbySection").style.display = "none"; // スタジアムには「周辺のお店を見る」がある
     });
 
     marker.stadiumData = stadium;
@@ -1033,6 +1117,9 @@ window.initMap = function () {
       // 店舗カードではリンクのコピーを表示し、URLを ?shop=<placeid> に更新
       document.getElementById("copyLinkBtn").style.display = "flex";
       syncUrlToShop(shop.placeid);
+      // 別の場所に切り替えたとき（「この周辺のお店」から移ったときなど）に、本文の先頭から表示する
+      document.querySelector("#shopCard .card-scroll-area").scrollTop = 0;
+      renderNearbyShops(shop);
     });
 
     marker.shopData = shop;
@@ -1787,6 +1874,7 @@ window.initMap = function () {
 
   /* ── カード閉じる ── */
   setupCardGestures();
+  setupNearbyShops();
 
   /* ── 初回ロード ── */
   loadShops();
