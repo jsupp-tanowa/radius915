@@ -377,7 +377,7 @@ html.is-standalone .tab-bar::after {
   transition: .3s;
 }
 
-/* ヘッダー（取っ手・閉じるボタン・店名）は常に固定表示 */
+/* ヘッダー（区分バッジ・店名）は常に固定表示（取っ手のバーはカード最上部に重ねて配置） */
 .card-header {
   flex-shrink: 0;
 }
@@ -422,9 +422,9 @@ html.is-standalone .bottom-sheet {
   line-height: 14px;
 }
 
+/* 「Googleマップで見る」：画面下端への固定は廃止し、カード本文の末尾に通常の位置で表示する
+   （固定していると、本文をスクロールしたときに、「お気に入り」などの行に重なってしまうため） */
 .detail-btn {
-  position: sticky;
-  bottom: 0;
   margin: 28px auto 0;
   display: block;
   width: 65%;
