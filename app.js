@@ -704,6 +704,16 @@ window.initMap = function () {
   const NEARBY_RADIUS_KM = 5;             // 一般の「周辺」とみなす半径
   const NEARBY_SUPPORTER_RADIUS_KM = 20;  // 歓迎店は、少し遠くても先頭に出す半径
 
+  /* カードを開くたびに、本文・画像ギャラリー・「この周辺のお店」のスクロール位置を、縦横とも先頭へ戻す
+     （前のカードの横スクロール位置が残らないようにする） */
+  function resetCardScroll() {
+    const area = document.querySelector("#shopCard .card-scroll-area");
+    area.scrollTop = 0;
+    area.scrollLeft = 0;
+    document.getElementById("shopImageGallery").scrollLeft = 0;
+    document.getElementById("nearbyList").scrollLeft = 0;
+  }
+
   function formatDistance(km) {
     if (km < 1) return `${Math.max(1, Math.round(km * 100)) * 10}m`; // 10m単位
     return km < 10 ? `${km.toFixed(1)}km` : `${Math.round(km)}km`;
@@ -967,7 +977,7 @@ window.initMap = function () {
       // リンクのコピーは店舗カードのみ（スタジアムは直リンク対象外）
       document.getElementById("copyLinkBtn").style.display = "none";
       syncUrlToShop(null);
-      document.querySelector("#shopCard .card-scroll-area").scrollTop = 0;
+      resetCardScroll();
       document.getElementById("nearbySection").style.display = "none"; // スタジアムには「周辺のお店を見る」がある
     });
 
@@ -1117,8 +1127,8 @@ window.initMap = function () {
       // 店舗カードではリンクのコピーを表示し、URLを ?shop=<placeid> に更新
       document.getElementById("copyLinkBtn").style.display = "flex";
       syncUrlToShop(shop.placeid);
-      // 別の場所に切り替えたとき（「この周辺のお店」から移ったときなど）に、本文の先頭から表示する
-      document.querySelector("#shopCard .card-scroll-area").scrollTop = 0;
+      // 別の場所に切り替えたとき（「この周辺のお店」から移ったときなど）に、先頭から表示する
+      resetCardScroll();
       renderNearbyShops(shop);
     });
 

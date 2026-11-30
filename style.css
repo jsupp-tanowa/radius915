@@ -1307,9 +1307,9 @@ body.is-searching .intro-banner {
 .nearby-list {
   display: flex;
   gap: 8px;
-  padding: 2px 2px 6px;
-  margin: 0 -2px;
+  padding: 2px 0 6px;
   overflow-x: auto;
+  overscroll-behavior-x: contain; /* 端まで動かしても、動きを本文に伝えない（本文が横にずれるのを防ぐ） */
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -1375,4 +1375,15 @@ body.is-searching .intro-banner {
   font-weight: 400;
   line-height: 1.4;
   color: #666;
+}
+
+/* ── カード本文・画像ギャラリー：横方向のずれを防ぐ ──
+   本文は縦にだけスクロールする（overflow-y:auto だけだと、横も自動でスクロール可能になってしまう）。
+   画像ギャラリーとお店一覧は、端まで動かしても、その動きを本文へ伝えない。 */
+.card-scroll-area {
+  overflow-x: hidden;
+}
+
+.shop-image-gallery {
+  overscroll-behavior-x: contain;
 }
