@@ -224,11 +224,6 @@
       <div id="shopImageGallery" class="shop-image-gallery" style="display:none;"></div>
       <div id="shopInfo" class="bottom-info">説明</div>
       <div id="shopNotice" class="shop-notice">※営業時間などについては、最新情報をご確認ください。</div>
-      <!-- 店舗カード専用：この周辺のお店（横スクロール）。直リンクで着地した人が、次のお店へ進むための導線。スタジアムカードでは非表示 -->
-      <div id="nearbySection" class="nearby-section" style="display:none;">
-        <div class="nearby-title">この周辺のお店</div>
-        <div id="nearbyList" class="nearby-list"></div>
-      </div>
       <!-- スタジアムカード専用：周辺のお店へ進む主ボタン（店舗カードでは非表示） -->
       <div id="showAreaWrap" class="show-area-wrap" style="display:none;">
         <button id="showAreaBtn" class="show-area-btn">
@@ -237,16 +232,19 @@
         </button>
         <div id="showAreaCaption" class="show-area-caption"></div>
       </div>
+      <!-- ここに行く：幅いっぱいのボタン。店舗カードではボタン群の最上部、スタジアムカードでは「周辺のお店を見る」の件数表示の下 -->
+      <button id="goHereBtn" class="go-here-btn">
+        <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-navigation"></use></svg>
+        <span>ここに行く</span>
+      </button>
+      <!-- 出発地（左）と Googleマップで見る（右寄せ）を同じ行に配置 -->
       <div class="card-action-row">
         <label id="originToggleBtn" class="origin-toggle-btn">
           <input type="checkbox" id="setOriginChk">
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-mappin"></use></svg>
           <span>出発地</span>
         </label>
-        <button id="goHereBtn" class="go-here-btn">
-          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-navigation"></use></svg>
-          <span>ここに行く</span>
-        </button>
+        <button class="detail-btn">Googleマップで見る</button>
       </div>
       <div class="card-action-row-secondary">
         <button id="saveToggleBtn" class="save-toggle-btn">
@@ -258,7 +256,11 @@
           <span>リンクをコピー</span>
         </button>
       </div>
-      <button class="detail-btn">Googleマップで見る</button>
+      <!-- 店舗カード専用：この周辺のお店（横スクロール）。カード最下部に配置。直リンクで着地した人が、次のお店へ進むための導線。スタジアムカードでは非表示 -->
+      <div id="nearbySection" class="nearby-section" style="display:none;">
+        <div class="nearby-title">この周辺のお店</div>
+        <div id="nearbyList" class="nearby-list"></div>
+      </div>
     </div>
   </div>
 
@@ -351,13 +353,13 @@
       </section>
       <section class="help-section">
         <h3>⑥ 店舗・スタジアムカード</h3>
-        <p>ピンをタップすると詳細カードが表示されます。店名以外の部分はカード内でスクロールして詳細情報を確認できます。<br>カードは、下方向にスワイプして閉じられます（PCは店名を下へドラッグ、またはEscキー）。<br>店舗カードの「この周辺のお店」から、近くのお店へ移れます。</p>
+        <p>ピンをタップすると詳細カードが表示されます。店名以外の部分はカード内でスクロールして詳細情報を確認できます。<br>カードは、下方向にスワイプして閉じられます（PCは店名を下へドラッグ、またはEscキー）。<br>店舗カードの一番下にある「この周辺のお店」から、近くのお店へ移れます。</p>
         <ul>
-          <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-mappin"></use></svg>出発地：経路検索の出発地点として設定</li>
           <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-navigation"></use></svg>ここに行く：Googleマップに遷移し経路検索を実行します。（出発地を指定していない場合は、現在地が出発地となります。）</li>
-          <li>周辺の店舗を表示：近隣店舗を表示します</li>
-          <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-star"></use></svg>保存：お気に入りとして保存リストに追加</li>
+          <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-mappin"></use></svg>出発地：経路検索の出発地点として設定</li>
           <li>Googleマップで見る：Googleマップアプリで詳細を確認</li>
+          <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-star"></use></svg>保存：お気に入りとして保存リストに追加</li>
+          <li>周辺のお店を見る：スタジアムのカードで、周辺のお店を地図に表示します</li>
         </ul>
       </section>
       <section class="help-section">
