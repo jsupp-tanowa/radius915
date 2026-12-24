@@ -314,7 +314,7 @@ function matchPrefecture(pref, variants) {
 }
 
 /* ── 2点間の距離（km）を計算（haversine公式） ──
-   ④「周辺の店舗を表示」の半径フィルタで使用 */
+   「この周辺のお店」の距離の計算で使用 */
 function distanceKm(lat1, lng1, lat2, lng2) {
   const R = 6371; // 地球の半径(km)
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -324,17 +324,6 @@ function distanceKm(lat1, lng1, lat2, lng2) {
     Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
     Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-/* ── 中心座標＋半径(km)から地図の表示範囲(LatLngBounds)を算出 ──
-   ②「周辺の店舗を表示」で、stadium.radiusを表示範囲の基準として使用 */
-function boundsFromRadius(lat, lng, radiusKm) {
-  const latDelta = radiusKm / 111; // 1度 ≈ 111km
-  const lngDelta = radiusKm / (111 * Math.cos(lat * Math.PI / 180));
-  return new google.maps.LatLngBounds(
-    { lat: lat - latDelta, lng: lng - lngDelta },
-    { lat: lat + latDelta, lng: lng + lngDelta }
-  );
 }
 
 /* ── localStorage 保存機能 ── */
@@ -694,7 +683,7 @@ window.initMap = function () {
     });
   }
 
-  /* ── 店舗カードの「この周辺のお店」 ──
+  /* ── カードの「この周辺のお店」（店舗カード・スタジアムカード共通） ──
      直リンクで着地した人が、次のお店へ進むための導線（直リンク経由の人は、平均1〜2件のカードしか見ていないため）。
      ・最寄りのサポーター歓迎店（20km以内）を先頭に、続けて5km以内の店を近い順に、合計で最大5件
      ・公開中の店舗が対象。一般店舗のチップがOFFでも、タップすればONに戻して開く
@@ -719,12 +708,11 @@ window.initMap = function () {
     return km < 10 ? `${km.toFixed(1)}km` : `${Math.round(km)}km`;
   }
 
-  function findNearbyShops(shop) {
-    const lat = Number(shop.lat);
-    const lng = Number(shop.lng);
+  // 基準点（lat, lng）の周辺の店舗。excludePlaceId は、店舗カード自身を除くためのID（スタジアムでは null）
+  function findNearbyShops(lat, lng, radiusKm, excludePlaceId) {
     const candidates = [];
     allShops.forEach(s => {
-      if (!s.published || s.placeid === shop.placeid) return;
+      if (!s.published || s.placeid === excludePlaceId) return;
       const km = distanceKm(lat, lng, Number(s.lat), Number(s.lng));
       if (!(km >= 0)) return; // 座標が欠けている店舗（NaN）は対象外
       candidates.push({ shop: s, km, supporter: !isEffectiveGeneral(s) });
@@ -732,20 +720,29 @@ window.initMap = function () {
     candidates.sort((a, b) => a.km - b.km);
 
     const topSupporter = candidates.find(c => c.supporter && c.km <= NEARBY_SUPPORTER_RADIUS_KM) || null;
-    const others = candidates.filter(c => c !== topSupporter && c.km <= NEARBY_RADIUS_KM);
+    const others = candidates.filter(c => c !== topSupporter && c.km <= radiusKm);
     const list = topSupporter ? [topSupporter, ...others] : others;
     return list.slice(0, NEARBY_MAX);
   }
 
-  function renderNearbyShops(shop) {
+  // emptyMessage：周辺に店がないときに表示する説明（スタジアムカード用）。なければ見出しごと出さない（店舗カード）
+  function renderNearbyShops(lat, lng, radiusKm, excludePlaceId, emptyMessage) {
     const section = document.getElementById("nearbySection");
     const listEl  = document.getElementById("nearbyList");
-    const items   = findNearbyShops(shop);
+    const emptyEl = document.getElementById("nearbyEmpty");
+    const items   = findNearbyShops(lat, lng, radiusKm, excludePlaceId);
 
     listEl.textContent = "";
     listEl.scrollLeft = 0;
+    emptyEl.style.display = "none";
     if (items.length === 0) {
-      section.style.display = "none"; // 周辺にお店がなければ、見出しごと出さない
+      if (emptyMessage) {
+        emptyEl.textContent = emptyMessage;
+        emptyEl.style.display = "block";
+        section.style.display = "block";
+      } else {
+        section.style.display = "none";
+      }
       return;
     }
 
@@ -935,25 +932,6 @@ window.initMap = function () {
         openExternalMapLink(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stadium.name)}&query_place_id=${stadium.placeid}`);
       };
 
-      // ② 周辺表示ボタン
-      const showAreaBtn = document.getElementById("showAreaBtn");
-      showAreaBtn.onclick = () => {
-        trackEvent("show_area", { place_id: stadium.placeid, place_name: stadium.name });
-        showGeneral = true;
-        setChipState(generalChip, true);
-        // ② 検索ボックスと検索結果をクリアしてから再描画
-        //    （検索キーワードが残っていると店舗のcategory/team検索に
-        //      ヒットせず、周辺の一般店舗や他スタジアムが表示されない不具合対策）
-        clearSearch();
-        // ② ピン自体は絞り込まず、stadium.radius を「表示範囲」の
-        //   基準として使い、その範囲がちょうど収まるようfitBoundsする
-        map.fitBounds(boundsFromRadius(
-          Number(stadium.lat), Number(stadium.lng),
-          Number(stadium.radius) || 3
-        ));
-        closeCard();
-      };
-
       const r = Number(stadium.radius) || 3;
       const zoom = r <= 1 ? 15 : r <= 2 ? 14 : r <= 3 ? 13 : r <= 5 ? 12 : 11;
       map.setCenter({ lat: Number(stadium.lat), lng: Number(stadium.lng) });
@@ -971,54 +949,19 @@ window.initMap = function () {
       setOriginChk.checked = !!(originData && originData.placeid === stadium.placeid);
       updateRouteTabState();
       updateSaveBtnDisplay();
-      // ② スタジアムカードでは「周辺のお店を見る」（主ボタン）を表示し、圏内の件数を案内する
-      document.getElementById("showAreaWrap").style.display = "block";
-      updateShowAreaBlock(stadium);
-      // リンクのコピーは店舗カードのみ（スタジアムは直リンク対象外）
+      // リンクのコピーは店舗カードのみ（スタジアムは直リンク対象外）。コピー用の行ごと隠す
+      document.getElementById("copyLinkRow").style.display = "none";
       document.getElementById("copyLinkBtn").style.display = "none";
       syncUrlToShop(null);
       resetCardScroll();
-      document.getElementById("nearbySection").style.display = "none"; // スタジアムには「周辺のお店を見る」がある
+      // 「この周辺のお店」：店舗カードと同じ横並びの一覧。範囲はスタジアムごとの設定（radius km、未設定は3km）
+      renderNearbyShops(Number(stadium.lat), Number(stadium.lng), r, null,
+        `半径${r}km圏内には、掲載しているお店がまだありません。`);
     });
 
     marker.stadiumData = stadium;
     stadiumMarkers.push(marker);
     return marker;
-  }
-
-  /* ── スタジアム周辺（stadium.radius km 以内）の掲載店舗数 ──
-     ・公開中の店舗が対象。verified=false の歓迎店は、一般店舗と同じ扱い（歓迎店の件数には含めない）
-     ・座標が欠けている店舗（距離がNaN）は数えない */
-  function countShopsNearStadium(stadium) {
-    const r   = Number(stadium.radius) || 3;
-    const lat = Number(stadium.lat);
-    const lng = Number(stadium.lng);
-    let total = 0;
-    let supporters = 0;
-    allShops.forEach(s => {
-      if (!s.published) return;
-      const d = distanceKm(lat, lng, Number(s.lat), Number(s.lng));
-      if (!(d <= r)) return;
-      total++;
-      if (!isEffectiveGeneral(s)) supporters++;
-    });
-    return { r, total, supporters };
-  }
-
-  /* ── 「周辺のお店を見る」ボタンと件数の案内（スタジアムカード） ──
-     圏内に掲載店がない場合は、ボタンを押せない状態にして、その旨を表示する */
-  function updateShowAreaBlock(stadium) {
-    const btn     = document.getElementById("showAreaBtn");
-    const caption = document.getElementById("showAreaCaption");
-    const { r, total, supporters } = countShopsNearStadium(stadium);
-    if (total > 0) {
-      btn.disabled = false;
-      caption.textContent = `半径${r}km圏内に ${total}件` +
-        (supporters > 0 ? `（サポーター歓迎店 ${supporters}件）` : "");
-    } else {
-      btn.disabled = true;
-      caption.textContent = `半径${r}km圏内には、掲載しているお店がまだありません。`;
-    }
   }
 
   /* ── verified 判定 ──
@@ -1077,10 +1020,8 @@ window.initMap = function () {
       const flameLine = (isSupporter && level > 0)
         ? `サッカー熱狂度: ${iconSvg("flame").repeat(level)}<br>` : "";
 
-      // ③ 訪問済み・試合放映バッジ
-      // ① supportLevel=0（非サポーター店舗）では「訪問済み」表示は不要
+      // ③ 試合放映バッジ（「訪問済み」の表示は廃止：掲載店はすべて管理人が訪問済みのため）
       const badges = [];
-      if (isSupporter && shop.visited) badges.push(`${iconSvg("check")} 訪問済み`);
       if (shop.screen) badges.push(`${iconSvg("tv")} 試合放映あり`);
       const badgeLine = badges.length ? `${badges.join("　")}<br>` : "";
 
@@ -1122,14 +1063,13 @@ window.initMap = function () {
       setOriginChk.checked = !!(originData && originData.placeid === shop.placeid);
       updateRouteTabState();
       updateSaveBtnDisplay();
-      // ② 店舗カードでは「周辺のお店を見る」を非表示
-      document.getElementById("showAreaWrap").style.display = "none";
-      // 店舗カードではリンクのコピーを表示し、URLを ?shop=<placeid> に更新
+      // 店舗カードではリンクのコピー（左寄せの行）を表示し、URLを ?shop=<placeid> に更新
+      document.getElementById("copyLinkRow").style.display = "flex";
       document.getElementById("copyLinkBtn").style.display = "flex";
       syncUrlToShop(shop.placeid);
       // 別の場所に切り替えたとき（「この周辺のお店」から移ったときなど）に、先頭から表示する
       resetCardScroll();
-      renderNearbyShops(shop);
+      renderNearbyShops(Number(shop.lat), Number(shop.lng), NEARBY_RADIUS_KM, shop.placeid);
     });
 
     marker.shopData = shop;
