@@ -444,47 +444,9 @@ html.is-standalone .bottom-sheet {
 }
 
 /* 周辺表示ボタン */
-/* スタジアムカードの主ボタン「周辺のお店を見る」
-   カード内で最も目立つ操作（緑の塗り・幅いっぱい）。「ここに行く」「お気に入り」より上に置く */
-.show-area-wrap {
-  margin-top: 12px;
-}
 
-.show-area-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin: 0;
-  padding: 13px 14px;
-  font-size: 15px;
-  font-family: "M PLUS 1p", sans-serif;
-  font-weight: 700;
-  background: #2e7d32;
-  color: #fff;
-  border: none;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.25);
-  cursor: pointer;
-}
 
-/* 圏内に掲載店がないとき：押しても何も出ない行き止まりを避けるため、押せない状態にする */
-.show-area-btn:disabled {
-  background: #e6e9e6;
-  color: #6b736b;
-  box-shadow: none;
-  cursor: default;
-}
 
-.show-area-caption {
-  margin-top: 6px;
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-  font-family: "M PLUS 1p", sans-serif;
-  color: #555;
-}
 
 .close-btn {
   position: absolute;
@@ -570,7 +532,7 @@ html.is-standalone .bottom-sheet {
 .card-action-row {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: stretch;
   margin-top: 8px;
   gap: 8px;
@@ -609,7 +571,7 @@ html.is-standalone .bottom-sheet {
   border: 1px solid #b3d4f5;
 }
 
-/* ここに行く：幅いっぱい（店舗カードではボタン群の最上部、スタジアムカードでは「周辺のお店を見る」の下） */
+/* ここに行く：幅いっぱい（店舗カード・スタジアムカードとも、ボタン群の最上部） */
 .go-here-btn {
   width: 100%;
   margin-top: 10px;
@@ -1014,6 +976,7 @@ html.is-standalone .bottom-sheet {
 /* ── 店舗リンクのコピーボタン（カード内・お気に入りの隣） ── */
 .card-action-row-secondary {
   flex-wrap: wrap;
+  justify-content: flex-start; /* リンクをコピーは左寄せ */
   gap: 8px;
 }
 
@@ -1396,4 +1359,13 @@ body.is-searching .intro-banner {
 
 .shop-image-gallery {
   overscroll-behavior-x: contain;
+}
+
+/* ── この周辺のお店：周辺に店がないとき（スタジアムカード）の説明 ── */
+.nearby-empty {
+  margin: 0 0 4px;
+  font-family: "M PLUS 1p", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #666;
 }
