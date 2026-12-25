@@ -693,6 +693,24 @@ window.initMap = function () {
   const NEARBY_RADIUS_KM = 5;             // 一般の「周辺」とみなす半径
   const NEARBY_SUPPORTER_RADIUS_KM = 20;  // 歓迎店は、少し遠くても先頭に出す半径
 
+  /* ── カードの並び：店舗とスタジアムで、「ここに行く」と「この周辺のお店」の位置を入れ替える ──
+     店舗カード  ：ここに行く → 出発地・保存・リンクをコピー → Googleマップで見る → この周辺のお店
+     スタジアム  ：この周辺のお店 → 出発地・保存 → Googleマップで見る → ここに行く
+     カードを開くたびに、要素の並びを組み替える（HTMLは、店舗カードの並びが基準） */
+  function arrangeCardLayout(isStadium) {
+    const area = document.querySelector("#shopCard .card-scroll-area");
+    const row  = area.querySelector(".card-action-row");
+    const go   = document.getElementById("goHereBtn");
+    const near = document.getElementById("nearbySection");
+    if (isStadium) {
+      area.insertBefore(near, row);
+      area.appendChild(go);
+    } else {
+      area.insertBefore(go, row);
+      area.appendChild(near);
+    }
+  }
+
   /* カードを開くたびに、本文・画像ギャラリー・「この周辺のお店」のスクロール位置を、縦横とも先頭へ戻す
      （前のカードの横スクロール位置が残らないようにする） */
   function resetCardScroll() {
@@ -949,9 +967,9 @@ window.initMap = function () {
       setOriginChk.checked = !!(originData && originData.placeid === stadium.placeid);
       updateRouteTabState();
       updateSaveBtnDisplay();
-      // リンクのコピーは店舗カードのみ（スタジアムは直リンク対象外）。コピー用の行ごと隠す
-      document.getElementById("copyLinkRow").style.display = "none";
+      // リンクのコピーは店舗カードのみ（スタジアムは直リンク対象外）
       document.getElementById("copyLinkBtn").style.display = "none";
+      arrangeCardLayout(true); // スタジアム：この周辺のお店 → … → ここに行く（最下部）
       syncUrlToShop(null);
       resetCardScroll();
       // 「この周辺のお店」：店舗カードと同じ横並びの一覧。範囲はスタジアムごとの設定（radius km、未設定は3km）
@@ -1015,13 +1033,15 @@ window.initMap = function () {
       const teamLine = (isSupporter && shop.team)
         ? `<span class="team-line">推しクラブ: ${shop.team}</span><br>` : "";
 
-      // ③ サッカー熱狂度（supportLevel 0〜5）を炎アイコンで表現
+      // ③ サッカー熱狂度（supportLevel 0〜5）をカラーの🔥で表現（レベルの数だけ並べる）
       const level = Math.min(Math.max(Number(shop.supportLevel) || 0, 0), 5);
       const flameLine = (isSupporter && level > 0)
-        ? `サッカー熱狂度: ${iconSvg("flame").repeat(level)}<br>` : "";
+        ? `サッカー熱狂度: <span class="flame-meter" role="img" aria-label="サッカー熱狂度 ${level}（5段階）">${"🔥".repeat(level)}</span><br>` : "";
 
-      // ③ 試合放映バッジ（「訪問済み」の表示は廃止：掲載店はすべて管理人が訪問済みのため）
+      // ③ 訪問済み・試合放映バッジ
+      // 掲載店はすべて管理人が訪問済みのため、「訪問済み」は全店舗に表示する（データの visited の値には依存しない）
       const badges = [];
+      badges.push(`${iconSvg("check")} 訪問済み`);
       if (shop.screen) badges.push(`${iconSvg("tv")} 試合放映あり`);
       const badgeLine = badges.length ? `${badges.join("　")}<br>` : "";
 
@@ -1063,9 +1083,9 @@ window.initMap = function () {
       setOriginChk.checked = !!(originData && originData.placeid === shop.placeid);
       updateRouteTabState();
       updateSaveBtnDisplay();
-      // 店舗カードではリンクのコピー（左寄せの行）を表示し、URLを ?shop=<placeid> に更新
-      document.getElementById("copyLinkRow").style.display = "flex";
+      // 店舗カードではリンクのコピー（出発地の行の右端）を表示し、URLを ?shop=<placeid> に更新
       document.getElementById("copyLinkBtn").style.display = "flex";
+      arrangeCardLayout(false); // 店舗：ここに行く → … → この周辺のお店（最下部）
       syncUrlToShop(shop.placeid);
       // 別の場所に切り替えたとき（「この周辺のお店」から移ったときなど）に、先頭から表示する
       resetCardScroll();

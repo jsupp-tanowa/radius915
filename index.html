@@ -97,9 +97,10 @@
       <path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"></path>
       <path d="M3 21v-5h5"></path>
     </symbol>
-    <!-- 炎（サッカー熱狂度／🔥の置き換え） -->
-    <symbol id="icon-flame" viewBox="0 0 24 24">
-      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+    <!-- チェック（訪問済み／✅の置き換え） -->
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+      <polyline points="22 4 12 14.01 9 11.01"></polyline>
     </symbol>
     <!-- テレビ（試合放映あり／📺の置き換え） -->
     <symbol id="icon-tv" viewBox="0 0 24 24">
@@ -224,7 +225,7 @@
         <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-navigation"></use></svg>
         <span>ここに行く</span>
       </button>
-      <!-- 出発地（左）・保存（その隣）・Googleマップで見る（右寄せ）を同じ行に配置。幅が足りないときは、Googleマップで見るが次の行の右寄せになる -->
+      <!-- 1行目：出発地・保存・リンクをコピー（右端。店舗カードのみ）。幅が足りないときは、リンクをコピーが次の行の右寄せになる -->
       <div class="card-action-row">
         <label id="originToggleBtn" class="origin-toggle-btn">
           <input type="checkbox" id="setOriginChk">
@@ -235,13 +236,13 @@
           <svg class="icon-inline save-star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-star"></use></svg>
           <span class="save-toggle-label">お気に入り</span>
         </button>
-        <button class="detail-btn">Googleマップで見る</button>
-      </div>
-      <div id="copyLinkRow" class="card-action-row-secondary" style="display:none;">
         <button id="copyLinkBtn" class="copy-link-btn" style="display:none;">
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-link"></use></svg>
           <span>リンクをコピー</span>
         </button>
+      </div>
+      <div id="mapLinkRow" class="card-action-row-secondary">
+        <button class="detail-btn">Googleマップで見る</button>
       </div>
       <!-- この周辺のお店（横スクロール）。店舗カード・スタジアムカード共通で、カード最下部に配置。直リンクで着地した人が、次のお店へ進むための導線 -->
       <div id="nearbySection" class="nearby-section" style="display:none;">
@@ -346,6 +347,7 @@
           <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-navigation"></use></svg>ここに行く：Googleマップに遷移し経路検索を実行します。（出発地を指定していない場合は、現在地が出発地となります。）</li>
           <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-mappin"></use></svg>出発地：経路検索の出発地点として設定</li>
           <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-star"></use></svg>保存：お気に入りとして保存リストに追加</li>
+          <li>リンクをコピー：お店のページへのリンクをコピーします（店舗カードのみ）</li>
           <li>Googleマップで見る：Googleマップアプリで詳細を確認</li>
         </ul>
       </section>
@@ -353,13 +355,14 @@
         <h3>⑦ サポーター歓迎店の表示内容</h3>
         <p>
           サッカー熱狂度の目安<br>
-          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg>クラブ掲示物あり<br>
-          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg>店主・店員などにサッカーへの関心がある<br>
-          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg>お店として地元クラブを応援している<br>
-          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg>サポーターの交流拠点・歓迎ムードあり<br>
-          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-flame"></use></svg>特定クラブの聖地・象徴的存在
+          <span class="flame-meter" aria-hidden="true">🔥</span>クラブ掲示物あり<br>
+          <span class="flame-meter" aria-hidden="true">🔥🔥</span>店主・店員などにサッカーへの関心がある<br>
+          <span class="flame-meter" aria-hidden="true">🔥🔥🔥</span>お店として地元クラブを応援している<br>
+          <span class="flame-meter" aria-hidden="true">🔥🔥🔥🔥</span>サポーターの交流拠点・歓迎ムードあり<br>
+          <span class="flame-meter" aria-hidden="true">🔥🔥🔥🔥🔥</span>特定クラブの聖地・象徴的存在
         </p>
         <p style="margin-top:10px;">
+          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-check"></use></svg> は店舗訪問確認済み（掲載店はすべて管理人が訪問しています）<br>
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-tv"></use></svg> は試合放映あり<br>
           を表しています。
         </p>
