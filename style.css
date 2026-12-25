@@ -422,14 +422,13 @@ html.is-standalone .bottom-sheet {
   line-height: 14px;
 }
 
-/* 「Googleマップで見る」：「出発地」と同じ行の右寄せ。画面下端への固定はしない
-   （幅が足りず折り返したときも、右寄せのまま次の行に回る） */
+/* 「Googleマップで見る」：出発地の行の下（2行目）に、左寄せで配置する。画面下端への固定はしない */
 .detail-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: auto;
-  margin: 0 0 0 auto;
+  margin: 0;
   font-size: 13px;
   padding: 8px 12px;
   border-radius: 20px;
@@ -981,6 +980,7 @@ html.is-standalone .bottom-sheet {
 }
 
 .copy-link-btn {
+  margin-left: auto; /* 出発地の行の右端（幅が足りないときは、次の行の右寄せ） */
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -1368,4 +1368,14 @@ body.is-searching .intro-banner {
   font-size: 12px;
   line-height: 1.5;
   color: #666;
+}
+
+/* ── サッカー熱狂度：カラーの🔥（絵文字） ──
+   絵文字用のフォントを明示して、モノクロの文字として描画されないようにする */
+.flame-meter {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 1px;
+  vertical-align: -1px;
 }
