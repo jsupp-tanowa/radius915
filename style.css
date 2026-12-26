@@ -980,7 +980,7 @@ html.is-standalone .bottom-sheet {
 }
 
 .copy-link-btn {
-  margin-left: auto; /* 出発地の行の右端（幅が足りないときは、次の行の右寄せ） */
+  margin-left: auto; /* Googleマップで見るの行の右端（幅が足りないときは、次の行の右寄せ） */
   align-items: center;
   justify-content: center;
   gap: 6px;
