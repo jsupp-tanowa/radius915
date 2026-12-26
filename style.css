@@ -428,7 +428,7 @@ html.is-standalone .bottom-sheet {
   align-items: center;
   justify-content: center;
   width: auto;
-  margin: 0;
+  margin: 0 0 0 auto; /* 2行目の右端（幅が足りないときは、次の行の右寄せ）。店舗・スタジアムとも、この行の最後の要素になる */
   font-size: 13px;
   padding: 8px 12px;
   border-radius: 20px;
@@ -980,7 +980,6 @@ html.is-standalone .bottom-sheet {
 }
 
 .copy-link-btn {
-  margin-left: auto; /* Googleマップで見るの行の右端（幅が足りないときは、次の行の右寄せ） */
   align-items: center;
   justify-content: center;
   gap: 6px;

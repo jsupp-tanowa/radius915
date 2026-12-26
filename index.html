@@ -238,12 +238,13 @@
         </button>
       </div>
       <!-- 2行目：Googleマップで見る（左）・リンクをコピー（右端。店舗カードのみ）。幅が足りないときは、リンクをコピーが次の行の右寄せになる -->
+      <!-- 2行目：リンクをコピー（左。店舗カードのみ）・Googleマップで見る（右端）。幅が足りないときは、Googleマップで見るが次の行の右寄せになる -->
       <div id="mapLinkRow" class="card-action-row-secondary">
-        <button class="detail-btn">Googleマップで見る</button>
         <button id="copyLinkBtn" class="copy-link-btn" style="display:none;">
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-link"></use></svg>
           <span>リンクをコピー</span>
         </button>
+        <button class="detail-btn">Googleマップで見る</button>
       </div>
       <!-- この周辺のお店（横スクロール）。店舗カード・スタジアムカード共通で、カード最下部に配置。直リンクで着地した人が、次のお店へ進むための導線 -->
       <div id="nearbySection" class="nearby-section" style="display:none;">
@@ -348,8 +349,8 @@
           <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-navigation"></use></svg>ここに行く：Googleマップに遷移し経路検索を実行します。（出発地を指定していない場合は、現在地が出発地となります。）</li>
           <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-mappin"></use></svg>出発地：経路検索の出発地点として設定</li>
           <li><svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-star"></use></svg>保存：お気に入りとして保存リストに追加</li>
-          <li>Googleマップで見る：Googleマップアプリで詳細を確認</li>
           <li>リンクをコピー：お店のページへのリンクをコピーします（店舗カードのみ）</li>
+          <li>Googleマップで見る：Googleマップアプリで詳細を確認</li>
         </ul>
       </section>
       <section class="help-section">
