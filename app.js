@@ -685,7 +685,7 @@ window.initMap = function () {
 
   /* ── カードの「この周辺のお店」（店舗カード・スタジアムカード共通） ──
      直リンクで着地した人が、次のお店へ進むための導線（直リンク経由の人は、平均1〜2件のカードしか見ていないため）。
-     ・最寄りのサポーター歓迎店（20km以内）を先頭に、続けて5km以内の店を近い順に、合計で最大5件
+     ・サポーター歓迎店（20km以内）はすべて近い順に先頭へ、続けて一般店舗を5km以内で近い順に、合計で最大5件
      ・公開中の店舗が対象。一般店舗のチップがOFFでも、タップすればONに戻して開く
      ・タップ → そのお店のカードに切り替え（view_place の entry=nearby）
      ・店名などは利用者への表示用データだが、念のため textContent で組み立てる */
@@ -727,20 +727,22 @@ window.initMap = function () {
   }
 
   // 基準点（lat, lng）の周辺の店舗。excludePlaceId は、店舗カード自身を除くためのID（スタジアムでは null）
+  // サポーター歓迎店は、同じ地域に複数あっても取りこぼさないよう、全件を近い順で先頭にまとめる。
+  // 続けて一般店舗を、近い順に（上限5件に収まる分だけ）並べる。
   function findNearbyShops(lat, lng, radiusKm, excludePlaceId) {
-    const candidates = [];
+    const supporters = [];
+    const generals = [];
     allShops.forEach(s => {
       if (!s.published || s.placeid === excludePlaceId) return;
       const km = distanceKm(lat, lng, Number(s.lat), Number(s.lng));
       if (!(km >= 0)) return; // 座標が欠けている店舗（NaN）は対象外
-      candidates.push({ shop: s, km, supporter: !isEffectiveGeneral(s) });
+      const supporter = !isEffectiveGeneral(s);
+      if (supporter && km <= NEARBY_SUPPORTER_RADIUS_KM) supporters.push({ shop: s, km, supporter: true });
+      else if (!supporter && km <= radiusKm) generals.push({ shop: s, km, supporter: false });
     });
-    candidates.sort((a, b) => a.km - b.km);
-
-    const topSupporter = candidates.find(c => c.supporter && c.km <= NEARBY_SUPPORTER_RADIUS_KM) || null;
-    const others = candidates.filter(c => c !== topSupporter && c.km <= radiusKm);
-    const list = topSupporter ? [topSupporter, ...others] : others;
-    return list.slice(0, NEARBY_MAX);
+    supporters.sort((a, b) => a.km - b.km);
+    generals.sort((a, b) => a.km - b.km);
+    return [...supporters, ...generals].slice(0, NEARBY_MAX);
   }
 
   // emptyMessage：周辺に店がないときに表示する説明（スタジアムカード用）。なければ見出しごと出さない（店舗カード）
