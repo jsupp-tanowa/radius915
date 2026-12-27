@@ -702,11 +702,13 @@ window.initMap = function () {
     const row  = area.querySelector(".card-action-row");
     const go   = document.getElementById("goHereBtn");
     const near = document.getElementById("nearbySection");
+    const note = document.getElementById("shopInfoNote");
     if (isStadium) {
       area.insertBefore(near, row);
       area.appendChild(go);
     } else {
-      area.insertBefore(go, row);
+      // バッジ（訪問済み・試合放映あり）のすぐ下・備考欄（ひとこと）より上に配置する
+      area.insertBefore(go, note);
       area.appendChild(near);
     }
   }
@@ -938,7 +940,10 @@ window.initMap = function () {
       document.getElementById("shopName").innerText = displayName;
       const teamsText = Array.isArray(stadium.teams) && stadium.teams.length
         ? `ホームクラブ: ${stadium.teams.join(" / ")}` : "";
-      document.getElementById("shopInfo").innerHTML = teamsText;
+      document.getElementById("shopInfoTop").innerHTML = teamsText;
+      const stNoteEl = document.getElementById("shopInfoNote");
+      stNoteEl.innerHTML = "";
+      stNoteEl.style.display = "none";
 
       // ⑤ 注意文言はスタジアムカードでは非表示
       document.getElementById("shopNotice").style.display = "none";
@@ -1051,8 +1056,11 @@ window.initMap = function () {
       // （掲載許可が未回答で一般店舗扱いとなった歓迎店[verified=false]は、従来どおり表示しない）
       const showRichInfo = isSupporter || shop.supportLevel === 0;
       const noteLine = (showRichInfo && shop.note) ? `${shop.note}` : "";
-      document.getElementById("shopInfo").innerHTML =
-        teamLine + flameLine + `ジャンル: ${shop.category || ""}<br>` + badgeLine + noteLine;
+      document.getElementById("shopInfoTop").innerHTML =
+        teamLine + flameLine + `ジャンル: ${shop.category || ""}<br>` + badgeLine;
+      const noteEl = document.getElementById("shopInfoNote");
+      noteEl.innerHTML = noteLine;
+      noteEl.style.display = noteLine ? "block" : "none";
 
       // ⑤ 注意文言は店舗カードのみ表示
       document.getElementById("shopNotice").style.display = "block";
