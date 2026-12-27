@@ -218,13 +218,19 @@
     </div>
     <div class="card-scroll-area">
       <div id="shopImageGallery" class="shop-image-gallery" style="display:none;"></div>
-      <div id="shopInfo" class="bottom-info">説明</div>
-      <div id="shopNotice" class="shop-notice">※営業時間などについては、最新情報をご確認ください。</div>
-      <!-- ここに行く：幅いっぱいのボタン。店舗カード・スタジアムカードとも、ボタン群の最上部 -->
+      <!-- 推しクラブ・熱狂度・ジャンル・訪問済み等のバッジ（店舗カード）／ホームクラブ（スタジアムカード） -->
+      <div id="shopInfoTop" class="bottom-info">説明</div>
+      <!-- ここに行く：幅いっぱいのボタン。
+           店舗カードでは、バッジ（訪問済み・試合放映あり）のすぐ下・備考欄（ひとこと）より上に表示する
+           （備考欄が長い場合に、ボタンが初期表示で隠れてしまうのを防ぐため）。
+           スタジアムカードでは、arrangeCardLayout によりボタン群の最下部へ移動する。 -->
       <button id="goHereBtn" class="go-here-btn">
         <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#icon-navigation"></use></svg>
         <span>ここに行く</span>
       </button>
+      <!-- 備考欄（ひとこと）。店舗カードのみ内容が入る（スタジアムカードでは空・非表示） -->
+      <div id="shopInfoNote" class="bottom-info" style="display:none;"></div>
+      <div id="shopNotice" class="shop-notice">※営業時間などについては、最新情報をご確認ください。</div>
       <!-- 1行目：出発地・保存 -->
       <div class="card-action-row">
         <label id="originToggleBtn" class="origin-toggle-btn">
@@ -237,7 +243,6 @@
           <span class="save-toggle-label">お気に入り</span>
         </button>
       </div>
-      <!-- 2行目：Googleマップで見る（左）・リンクをコピー（右端。店舗カードのみ）。幅が足りないときは、リンクをコピーが次の行の右寄せになる -->
       <!-- 2行目：リンクをコピー（左。店舗カードのみ）・Googleマップで見る（右端）。幅が足りないときは、Googleマップで見るが次の行の右寄せになる -->
       <div id="mapLinkRow" class="card-action-row-secondary">
         <button id="copyLinkBtn" class="copy-link-btn" style="display:none;">
